@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>xFinder AI Pro</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.2/math.min.js"></script>
+
+<style>
+body{
+    font-family: Arial;
+    background: linear-gradient(135deg,#111,#444);
+    color:white;
+    text-align:center;
+    padding:40px;
+}
+
+.box{
+    background:white;
+    color:black;
+    padding:25px;
+    border-radius:15px;
+    width:90%;
+    max-width:600px;
+    margin:auto;
+    box-shadow:0 0 20px rgba(0,0,0,0.4);
+}
+
+input{
+    width:85%;
+    padding:12px;
+    font-size:18px;
+    margin-top:10px;
+}
+
+button{
+    padding:12px 25px;
+    margin-top:10px;
+    background:#ff3d00;
+    color:white;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.result{
+    margin-top:20px;
+    font-size:20px;
+}
+.small{
+    font-size:14px;
+    color:gray;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🔥 xFinder AI Pro</h1>
+<p class="small">اكتب أي معادلة رياضية بسيطة</p>
+
+<div class="box">
+    <input id="eq" placeholder="مثال: 2x + 10 = 14">
+    <br>
+    <button onclick="solve()">حل ذكي</button>
+
+    <div class="result" id="out"></div>
+</div>
+
+<script>
+function solve(){
+    let eq = document.getElementById("eq").value.replace(/\s/g,'');
+
+    if(!eq.includes("=")){
+        document.getElementById("out").innerHTML = "❌ لازم علامة =";
+        return;
+    }
+
+    let [left,right] = eq.split("=");
+
+    try {
+        // نحاول نحول الطرفين لأرقام/تعبيرات
+        right = math.evaluate(right);
+
+        // نحول x بطريقة بسيطة
+        // نفترض شكل ax + b
+        let match = left.match(/([+-]?\d*)x([+-]\d+)?/);
+
+        if(!match){
+            document.getElementById("out").innerHTML = "❌ استخدم صيغة مثل 2x+10=14";
+            return;
+        }
+
+        let a = match[1];
+        let b = match[2] || 0;
+
+        if(a === "" || a === "+") a = 1;
+        if(a === "-") a = -1;
+
+        a = parseFloat(a);
+        b = parseFloat(b);
+
+        let x = (right - b) / a;
+
+        document.getElementById("out").innerHTML =
+            "✔ النتيجة: x = <b>" + x + "</b><br><br>" +
+            "🧠 تم تحويل المعادلة وحلها بطريقة ذكية";
+
+    } catch(err){
+        document.getElementById("out").innerHTML =
+            "❌ خطأ في المعادلة";
+    }
+}
+</script>
+
+</body>
+</html>
