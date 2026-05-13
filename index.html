@@ -2,14 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<title>xFinder AI Pro</title>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.2/math.min.js"></script>
+<title>xFinder Photomath</title>
 
 <style>
 body{
     font-family: Arial;
-    background: linear-gradient(135deg,#111,#444);
+    background:#111;
     color:white;
     text-align:center;
     padding:40px;
@@ -21,22 +19,20 @@ body{
     padding:25px;
     border-radius:15px;
     width:90%;
-    max-width:600px;
+    max-width:650px;
     margin:auto;
-    box-shadow:0 0 20px rgba(0,0,0,0.4);
 }
 
 input{
     width:85%;
     padding:12px;
     font-size:18px;
-    margin-top:10px;
 }
 
 button{
-    padding:12px 25px;
+    padding:12px 20px;
     margin-top:10px;
-    background:#ff3d00;
+    background:#e53935;
     color:white;
     border:none;
     border-radius:10px;
@@ -46,24 +42,23 @@ button{
 
 .result{
     margin-top:20px;
-    font-size:20px;
-}
-.small{
-    font-size:14px;
-    color:gray;
+    font-size:18px;
+    text-align:right;
+    line-height:1.8;
 }
 </style>
 </head>
 
 <body>
 
-<h1>🔥 xFinder AI Pro</h1>
-<p class="small">اكتب أي معادلة رياضية بسيطة</p>
+<h1>🔥 xFinder Photomath</h1>
 
 <div class="box">
-    <input id="eq" placeholder="مثال: 2x + 10 = 14">
+    <p>اكتب معادلة مثل: 100 - 70 = x</p>
+
+    <input id="eq" placeholder="اكتب المعادلة هنا">
     <br>
-    <button onclick="solve()">حل ذكي</button>
+    <button onclick="solve()">حل + شرح</button>
 
     <div class="result" id="out"></div>
 </div>
@@ -79,37 +74,42 @@ function solve(){
 
     let [left,right] = eq.split("=");
 
+    // نكتشف x
+    let xSide;
+
+    if(left.includes("x")) xSide = "left";
+    else xSide = "right";
+
     try {
-        // نحاول نحول الطرفين لأرقام/تعبيرات
-        right = math.evaluate(right);
 
-        // نحول x بطريقة بسيطة
-        // نفترض شكل ax + b
-        let match = left.match(/([+-]?\d*)x([+-]\d+)?/);
+        let steps = "";
 
-        if(!match){
-            document.getElementById("out").innerHTML = "❌ استخدم صيغة مثل 2x+10=14";
-            return;
+        if(xSide === "right"){
+            // مثال: 100-70=x
+            let value = eval(left);
+            let result = value;
+
+            steps += "📌 المعادلة: " + left + " = x<br>";
+            steps += "1️⃣ نحسب الطرف الأيسر: " + value + "<br>";
+            steps += "2️⃣ إذن x = " + value + "<br>";
+
+            document.getElementById("out").innerHTML = steps;
+
+        } else {
+            // مثال: x = 100-70
+            let value = eval(right);
+            let result = value;
+
+            steps += "📌 المعادلة: x = " + right + "<br>";
+            steps += "1️⃣ نحسب الطرف الأيمن: " + value + "<br>";
+            steps += "2️⃣ إذن x = " + value + "<br>";
+
+            document.getElementById("out").innerHTML = steps;
         }
 
-        let a = match[1];
-        let b = match[2] || 0;
-
-        if(a === "" || a === "+") a = 1;
-        if(a === "-") a = -1;
-
-        a = parseFloat(a);
-        b = parseFloat(b);
-
-        let x = (right - b) / a;
-
+    } catch(e){
         document.getElementById("out").innerHTML =
-            "✔ النتيجة: x = <b>" + x + "</b><br><br>" +
-            "🧠 تم تحويل المعادلة وحلها بطريقة ذكية";
-
-    } catch(err){
-        document.getElementById("out").innerHTML =
-            "❌ خطأ في المعادلة";
+        "❌ المعادلة غير صحيحة";
     }
 }
 </script>
